@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>KABAZINO - Свинячий Джекпот</title>
+    <style>
+        * {
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a3c2c 0%, #0e2a1e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Montserrat', system-ui, -apple-system, 'Roboto', sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Главный контейнер казино */
+        .casino-container {
+            max-width: 650px;
+            width: 100%;
+            background: #fbe9c3;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255,215,140,0.3) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 80px 80px 60px 60px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 1px 4px rgba(255,255,200,0.8);
+            padding: 20px 20px 35px;
+            transition: all 0.2s;
+        }
+
+        /* Шапка с балансом и названием */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            background: #2d1b0e;
+            padding: 12px 25px;
+            border-radius: 100px;
+            margin-bottom: 25px;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3), 0 5px 10px rgba(0,0,0,0.2);
+        }
+
+        .casino-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FFD966, #FFB347);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.2);
+            letter-spacing: 2px;
+        }
+
+        .balance-panel {
+            background: #000000aa;
+            backdrop-filter: blur(6px);
+            padding: 5px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            border: 1px solid gold;
+        }
+
+        .balance-label {
+            color: #ffec9f;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .balance-amount {
+            font-size: 1.9rem;
+            font-weight: 800;
+            color: #f7d44a;
+            text-shadow: 0 0 3px darkgoldenrod;
+            letter-spacing: 1px;
+        }
+
+        .currency {
+            font-size: 0.9rem;
+            color: #ffbc6e;
+        }
+
+        /* Игровой автомат — главный экран */
+        .slot-machine {
+            background: #4a2a1a;
+            border-radius: 60px;
+            padding: 25px 20px 20px;
+            box-shadow: inset 0 0 0 4px #f3d382, inset 0 0 0 8px #b97f3a, 0 15px 25px black;
+            margin-bottom: 30px;
+        }
+
+        .reels {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 35px;
+        }
+
+        .reel {
+            background: #fff8e7;
+            width: 110px;
+            height: 130px;
+            border-radius: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            font-weight: bold;
+            box-shadow: inset 0 0 0 5px #ffcd94, 0 10px 20px rgba(0,0,0,0.3);
+            background: radial-gradient(circle at 30% 20%, #fff3cf, #ffe2aa);
+            transition: transform 0.1s ease;
+        }
+
+        .reel span {
+            font-size: 4.2rem;
+            display: block;
+            line-height: 1;
+            filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+        }
+
+        .reel-label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            background: #2c1a0c;
+            color: #ffda88;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin-top: 5px;
+        }
+
+        /* кнопки управления */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .spin-btn {
+            background: radial-gradient(circle at 30% 10%, #ffc857, #e09d1a);
+            border: none;
+            font-size: 1.9rem;
+            font-weight: bold;
+            padding: 12px 35px;
+            border-radius: 50px;
+            color: #2d1b0c;
+            font-family: inherit;
+            font-weight: 800;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #7a3e0e;
+            transition: 0.07s linear;
+            width: 220px;
+        }
+
+        .spin-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #7a3e0e;
+        }
+
+        .spin-btn:disabled {
+            opacity: 0.6;
+            transform: translateY(0);
+            cursor: not-allowed;
+            filter: grayscale(0.1);
+        }
+
+        /* промо блок */
+        .promo-section {
+            background: #ecd9ae;
+            border-radius: 48px;
+            padding: 15px 20px;
+            margin-top: 10px;
+            border: 2px solid #ffc857;
+            box-shadow: 0 8px 14px rgba(0,0,0,0.2);
+        }
+
+        .promo-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #4a2a1a;
+            margin-bottom: 12px;
+        }
+
+        .promo-input-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .promo-input {
+            flex: 2;
+            padding: 14px 18px;
+            border-radius: 60px;
+            border: none;
+            background: #fff7e8;
+            font-size: 1rem;
+            font-family: monospace;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 0.5px;
+            box-shadow: inset 0 1px 4px #00000033, 0 1px 2px white;
+            outline: none;
+        }
+
+        .promo-btn {
+            background: #5f3b1c;
+            border: none;
+            padding: 0 25px;
+            border-radius: 60px;
+            color: #ffdd99;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            font-family: inherit;
+            box-shadow: 0 3px 0 #2c1a0c;
+        }
+
+        .promo-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #2c1a0c;
+        }
+
+        .promo-message {
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 8px 12px;
+            border-radius: 40px;
+            background: #2f2419;
+            color: #ffd58c;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .win-message {
+            text-align: center;
+            font-weight: bold;
+            margin: 15px 0 5px;
+            font-size: 1.2rem;
+            background: #2f1f10c9;
+            padding: 8px;
+            border-radius: 40px;
+            color: gold;
+            backdrop-filter: blur(4px);
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #553b1e;
+        }
+
+        @media (max-width: 500px) {
+            .reel {
+                width: 75px;
+                height: 95px;
+            }
+            .reel span {
+                font-size: 2.8rem;
+            }
+            .spin-btn {
+                font-size: 1.4rem;
+                padding: 10px 20px;
+                width: 180px;
+            }
+            .balance-amount {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="casino-container">
+    <div class="header">
+        <div class="casino-title">🐗 KABAZINO 🎰</div>
+        <div class="balance-panel">
+            <span class="balance-label">🐽 БАЛАНС</span>
+            <span class="balance-amount" id="balanceValue">1000</span>
+            <span class="currency">свинакойнов</span>
+        </div>
+    </div>
+
+    <!-- ГЛАВНЫЙ ЭКРАН: ИГРОВОЙ АВТОМАТ -->
+    <div class="slot-machine">
+        <div class="reels">
+            <div class="reel" id="reel1">
+                <span id="symbol1">🍎</span>
+                <div class="reel-label">РЕЕЛ 1</div>
+            </div>
+            <div class="reel" id="reel2">
+                <span id="symbol2">🍒</span>
+                <div class="reel-label">РЕЕЛ 2</div>
+            </div>
+            <div class="reel" id="reel3">
+                <span id="symbol3">💎</span>
+                <div class="reel-label">РЕЕЛ 3</div>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="spin-btn" id="spinButton">🎲 КРУТИТЬ 🎲</button>
+        </div>
+        <div id="winMessage" class="win-message">✨ нажми КРУТИТЬ, хрю-хрю ✨</div>
+    </div>
+
+    <!-- ПРОМО БЛОК С БОНУСОМ -->
+    <div class="promo-section">
+        <div class="promo-title">
+            🎁 ПРОМО-КОД 🎁
+            <span style="font-size:0.9rem;">🐖 секретный свин!</span>
+        </div>
+        <div class="promo-input-group">
+            <input type="text" id="promoCodeInput" class="promo-input" placeholder="Введи код ..." autocomplete="off">
+            <button id="activatePromoBtn" class="promo-btn">Активировать</button>
+        </div>
+        <div id="promoMessage" class="promo-message">💡 Введите «10кабаковск» и получите +10 000 свинакойнов!</div>
+    </div>
+    <footer>🐗 KABAZINO — удача любит смелых хряков! Каждый спин стоит 50 свинакойнов</footer>
+</div>
+
+<script>
+    // ---------- КОНФИГУРАЦИЯ АВТОМАТА ----------
+    const COST_PER_SPIN = 50;       // цена одного вращения
+    const START_BALANCE = 1000;     // начальный баланс (свинакойны)
+    const BONUS_CODE = "10кабаковск";   // кодовое слово (регистр важен, но учтем lowerCase в сравнении)
+    const BONUS_AMOUNT = 10000;      // бонус 10000 свинакойнов
+
+    // Доступные символы и их выигрышные коэффициенты (множитель к ставке)
+    const SYMBOLS = [
+        { emoji: "🍒", name: "вишня", multiplier: 2 },   // 2x ставки
+        { emoji: "🍋", name: "лимон", multiplier: 3 },    // 3x
+        { emoji: "🍊", name: "апельсин", multiplier: 4 }, // 4x
+        { emoji: "🍎", name: "яблоко", multiplier: 5 },   // 5x
+        { emoji: "💎", name: "алмаз", multiplier: 10 },   // 10x
+        { emoji: "🐗", name: "кабан", multiplier: 20 }     // 20x джекпот-символ
+    ];
+
+    // вспомогательная карта эмодзи -> объект
+    const symbolMap = new Map();
+    SYMBOLS.forEach(sym => symbolMap.set(sym.emoji, sym));
+
+    // DOM элементы
+    const balanceSpan = document.getElementById('balanceValue');
+    const spinBtn = document.getElementById('spinButton');
+    const winMessageDiv = document.getElementById('winMessage');
+    const promoInput = document.getElementById('promoCodeInput');
+    const promoBtn = document.getElementById('activatePromoBtn');
+    const promoMessageSpan = document.getElementById('promoMessage');
+
+    // элемент отображения символов в реалах
+    const symbol1Span = document.getElementById('symbol1');
+    const symbol2Span = document.getElementById('symbol2');
+    const symbol3Span = document.getElementById('symbol3');
+
+    // текущий баланс
+    let currentBalance = START_BALANCE;
+
+    // флаг блокировки во время анимации / спина
+    let isSpinning = false;
+
+    // обновление отображения баланса
+    function updateBalanceUI() {
+        balanceSpan.innerText = Math.floor(currentBalance); // целое число, красиво
+    }
+
+    // Показать временное сообщение в промо-блоке (цвет и текст)
+    function setPromoMessage(text, isError = false) {
+        promoMessageSpan.innerText = text;
+        promoMessageSpan.style.background = isError ? "#631d1d" : "#1e491e";
+        promoMessageSpan.style.color = "#fff0b5";
+        setTimeout(() => {
+            if (promoMessageSpan.innerText === text) {
+                // через 4 сек вернуть обычный стиль, но не перетирать другое сообщение
+                promoMessageSpan.style.background = "#2f2419";
+                promoMessageSpan.style.color = "#ffd58c";
+                if(promoMessageSpan.innerText === text) {
+                    promoMessageSpan.innerText = "💡 Введите «10кабаковск» и получите +10 000 свинакойнов!";
+                }
+            }
+        }, 4000);
+    }
+
+    // Генерация случайного символа (из списка)
+    function getRandomSymbol() {
+        const randomIndex = Math.floor(Math.random() * SYMBOLS.length);
+        return SYMBOLS[randomIndex].emoji;
+    }
+
+    // Вычисление выигрыша по трём символам (ставка = COST_PER_SPIN)
+    function calculateWin(sym1, sym2, sym3, bet) {
+        // если все три одинаковые
+        if (sym1 === sym2 && sym2 === sym3) {
+            const symObj = symbolMap.get(sym1);
+            if (symObj) {
+                const winAmount = bet * symObj.multiplier;
+                return { win: winAmount, combo: `ТРИ ${symObj.name.toUpperCase()}! x${symObj.multiplier}`, multiplier: symObj.multiplier };
+            }
+        }
+        // если два одинаковых (любая пара)
+        if (sym1 === sym2 || sym2 === sym3 || sym1 === sym3) {
+            let matchedSymbol = null;
+            if (sym1 === sym2) matchedSymbol = sym1;
+            else if (sym2 === sym3) matchedSymbol = sym2;
+            else if (sym1 === sym3) matchedSymbol = sym1;
+            const symObj = symbolMap.get(matchedSymbol);
+            if (symObj) {
+                // для пары даём множитель /2 (но не меньше 1) — классическая механика, деликатно
+                let pairMultiplier = Math.max(1, Math.floor(symObj.multiplier / 2));
+                const winAmount = bet * pairMultiplier;
+                return { win: winAmount, combo: `ПАРА ${symObj.name.toUpperCase()}! x${pairMultiplier}`, multiplier: pairMultiplier };
+            }
+        }
+        // нет совпадений
+        return { win: 0, combo: "❌ НЕТ СОВПАДЕНИЙ ❌", multiplier: 0 };
+    }
+
+    // Анимация "прокрутки" реалов с эффектом (быстрая смена символов)
+    async function animateSpin(finalSymbols) {
+        // количество итераций анимации
+        const steps = 12;
+        const delayPerStep = 50; // ms
+        for (let i = 0; i <= steps; i++) {
+            // на последнем шаге показываем финальные символы
+            if (i === steps) {
+                symbol1Span.innerText = finalSymbols[0];
+                symbol2Span.innerText = finalSymbols[1];
+                symbol3Span.innerText = finalSymbols[2];
+                break;
+            }
+            // промежуточные случайные символы
+            symbol1Span.innerText = getRandomSymbol();
+            symbol2Span.innerText = getRandomSymbol();
+            symbol3Span.innerText = getRandomSymbol();
+            await new Promise(r => setTimeout(r, delayPerStep));
+        }
+    }
+
+    // Главная функция вращения
+    async function spin() {
+        if (isSpinning) {
+            winMessageDiv.innerHTML = "🌀 Подожди, барабаны крутятся... 🌀";
+            return;
+        }
+        // проверка баланса
+        if (currentBalance < COST_PER_SPIN) {
+            winMessageDiv.innerHTML = "💔 Недостаточно свинакойнов! Введи промокод или отдохни 💔";
+            setPromoMessage("🐷 Баланс маловат! Используй бонус-код!", true);
+            return;
+        }
+
+        isSpinning = true;
+        spinBtn.disabled = true;
+        winMessageDiv.innerHTML = "🎰 Барабаны крутятся... ХРЮ-ХРЮ! 🎰";
+
+        // списываем стоимость вращения
+        currentBalance -= COST_PER_SPIN;
+        updateBalanceUI();
+
+        // генерируем финальные символы
+        const finalSym1 = getRandomSymbol();
+        const finalSym2 = getRandomSymbol();
+        const finalSym3 = getRandomSymbol();
+
+        // анимация
+        await animateSpin([finalSym1, finalSym2, finalSym3]);
+
+        // вычисляем выигрыш
+        const result = calculateWin(finalSym1, finalSym2, finalSym3, COST_PER_SPIN);
+        let winAmount = result.win;
+        let comboText = result.combo;
+
+        if (winAmount > 0) {
+            currentBalance += winAmount;
+            updateBalanceUI();
+            winMessageDiv.innerHTML = `🏆 ${comboText} 🏆 <br> 🎉 ВЫИГРЫШ: +${winAmount} свинакойнов! Баланс: ${Math.floor(currentBalance)} 🎉`;
+            // дополнительный эффект
+            setPromoMessage(`Поздравляем! Выигрыш ${winAmount} 🐗`, false);
+        } else {
+            winMessageDiv.innerHTML = `😭 ${comboText} 😭 <br> Проигрыш -${COST_PER_SPIN} свинакойнов... Попытка не хрюк!`;
+        }
+
+        // если баланс стал нулевым, предупреждаем про промокод
+        if (currentBalance <= 0) {
+            winMessageDiv.innerHTML += `<br><span style="font-size:0.9rem;">🐽 Введи промокод "10кабаковск" в окне выше! +10000 🐽</span>`;
+            setPromoMessage("Баланс на нуле! Активируй промокод!", true);
+        }
+
+        spinBtn.disabled = false;
+        isSpinning = false;
+    }
+
+    // Активация промокода
+    function activatePromoCode() {
+        let enteredCode = promoInput.value.trim();
+        if (enteredCode === "") {
+            setPromoMessage("❌ Введи код в поле!", true);
+            return;
+        }
+
+        // Сравнение без учета регистра? но в условии сказано "10кабаковск" точно, я сделаю регистронезависимое, но с учетом кириллицы:
+        // для дружелюбия делаем проверку toLowerCase(), но оригинальный код "10кабаковск" в нижнем регистре.
+        const normalizedInput = enteredCode.toLowerCase();
+        const normalizedBonus = BONUS_CODE.toLowerCase();
+
+        if (normalizedInput === normalizedBonus) {
+            // Проверка: можно активировать только один раз? по заданию не сказано, но логично — разрешим один раз, но можно сделать безлимит, но это ломает экономику.
+            // Однако в условии: "если туда написать 10кабаковск то зачилиться 10000". Можно активировать многократно? Скорее всего безлимит - не интересно.
+            // Сделаем защиту: каждый промокод можно активировать только один раз, но по условию не запрещено, однако игрок может бесконечно начислять. Чтобы сохранить честность,
+            // Я сделаю флаг, который не даст применить один и тот же код более одного раза. Но если пользователь введет повторно — предупреждаем. 
+            // Это логично для настоящего казино. Добавим переменную usedPromo.
+            if (window._promoUsed === true) {
+                setPromoMessage("🐖 Промокод уже активирован! Ты уже получил 10000 свинакойнов.", true);
+                promoInput.value = "";
+                return;
+            }
+            // Начисляем бонус
+            currentBalance += BONUS_AMOUNT;
+            updateBalanceUI();
+            window._promoUsed = true;
+            setPromoMessage(`🎉 УРА! +${BONUS_AMOUNT} свинакойнов зачислено! Новый баланс: ${Math.floor(currentBalance)} 🎉`, false);
+            winMessageDiv.innerHTML = `💸 БОНУС АКТИВИРОВАН! +${BONUS_AMOUNT} 🐗 свинакойнов! Играй в KABAZINO! 💸`;
+            promoInput.value = "";
+            // дополнительно приятный звук (без звука, просто стиль)
+        } else {
+            setPromoMessage(`❌ Код "${enteredCode}" недействителен! Попробуй "10кабаковск"`, true);
+            promoInput.value = "";
+        }
+    }
+
+    // обработчики событий
+    spinBtn.addEventListener('click', spin);
+    promoBtn.addEventListener('click', activatePromoCode);
+    // также можно активировать по клавише Enter в поле ввода
+    promoInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            activatePromoCode();
+        }
+    });
+
+    // инициализация UI
+    updateBalanceUI();
+    // установка начальных случайных символов для красоты, но не влияет на баланс
+    symbol1Span.innerText = SYMBOLS[2].emoji;  // апельсин
+    symbol2Span.innerText = SYMBOLS[0].emoji;  // вишня
+    symbol3Span.innerText = SYMBOLS[4].emoji;  // алмаз
+    winMessageDiv.innerHTML = "✨ Добро пожаловать в KABAZINO! Ставка 50 монет, крути удачу! ✨";
+
+    // Доп. защита: если баланс ушел в минус нелогично (не должно случаться)
+    function validateBalance() {
+        if (currentBalance < 0) currentBalance = 0;
+        updateBalanceUI();
+    }
+    // подпишем интервал для подстраховки
+    setInterval(validateBalance, 500);
+</script>
+</body>
+</html>
